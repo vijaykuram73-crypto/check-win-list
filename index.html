@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE LOTTERY WINNER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0f0f0f;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: white;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Oswald', sans-serif;
+        }
+        .gold-gradient {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-bg {
+            background: linear-gradient(to right, #bf953f, #b38728);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .winner-row:hover {
+            background: rgba(255, 215, 0, 0.1);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffd700;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #1a1a1a; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+    </style>
+<base target="_blank">
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <!-- Confetti Area -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Header / Logo -->
+    <header class="sticky top-0 z-50 bg-black/90 border-b border-yellow-600/50 backdrop-blur-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <h1 class="text-3xl md:text-4xl font-bold tracking-tighter uppercase gold-gradient brand-font">UAE LOTTERY WINNER</h1>
+            </div>
+            <div class="hidden md:block text-yellow-500 text-sm font-bold tracking-widest">OFFICIAL RESULTS 2025</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 z-10">
+
+        <!-- TICKET CHECKER -->
+        <section class="mb-16 text-center max-w-xl mx-auto">
+            <div class="glass-card p-8 rounded-2xl border-yellow-500/30 shadow-[0_0_50px_rgba(212,175,55,0.15)]">
+                <h2 class="text-3xl font-bold mb-2 text-white brand-font">CHECK YOUR NUMBER</h2>
+                <p class="text-gray-400 mb-6 text-sm">Enter your ticket number to see if you are the Lucky Winner.</p>
+                
+                <div class="relative">
+                    <input type="text" id="ticketInput" placeholder="Enter Number (e.g. 786)" maxlength="10"
+                        class="w-full bg-black/50 border-2 border-gray-600 rounded-lg py-4 px-4 text-center text-xl text-white focus:border-yellow-500 focus:outline-none transition-colors tracking-widest uppercase font-mono">
+                    
+                    <button onclick="checkWinner()" 
+                        class="mt-4 w-full gold-bg text-black font-bold py-4 rounded-lg text-lg uppercase tracking-wider hover:brightness-110 transition-all shadow-lg">
+                        Search Result
+                    </button>
+                </div>
+
+                <!-- Result Box -->
+                <div id="resultBox" class="hidden mt-6 p-6 rounded-xl border-2 border-yellow-400 bg-gradient-to-b from-yellow-900/50 to-black animate-pulse">
+                    <div class="text-5xl mb-2">🏆</div>
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-1">CONGRATULATIONS!</h3>
+                    <p class="text-white text-lg">You are a Lucky Winner!</p>
+                    <div class="my-4 h-px bg-yellow-500/50"></div>
+                    <p class="text-4xl font-bold text-white brand-font" id="prizeAmount">AED 0</p>
+                    
+                    <!-- CLAIM NOW BUTTON -->
+                    <button onclick="showClaimForm()" 
+                        class="mt-6 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg text-lg uppercase tracking-wider transition-all shadow-lg">
+                        CLAIM NOW
+                    </button>
+                    
+                    <p class="text-xs text-gray-400 mt-2">Please fill the form to claim your prize.</p>
+                </div>
+                
+                <div id="errorBox" class="hidden mt-4 text-red-400 font-mono text-sm bg-red-900/20 p-2 rounded border border-red-800">
+                    Ticket number not found. Please try again.
+                </div>
+            </div>
+        </section>
+
+        <!-- CLAIM FORM SECTION -->
+        <section id="claimFormSection" class="mb-16 hidden max-w-xl mx-auto">
+            <div class="glass-card p-8 rounded-2xl border-green-500/30">
+                <h2 class="text-2xl font-bold mb-6 text-center text-green-400 brand-font">CLAIM YOUR PRIZE</h2>
+                
+                <form id="claimForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">User ID *</label>
+                        <input type="text" id="userId" required
+                            class="w-full bg-black/50 border-2 border-gray-600 rounded-lg py-3 px-4 text-white focus:border-green-500 focus:outline-none transition-colors"
+                            placeholder="Enter your User ID">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Mobile Number *</label>
+                        <input type="tel" id="mobileNumber" required
+                            class="w-full bg-black/50 border-2 border-gray-600 rounded-lg py-3 px-4 text-white focus:border-green-500 focus:outline-none transition-colors"
+                            placeholder="+971XXXXXXXX">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Password *</label>
+                        <input type="password" id="password" required
+                            class="w-full bg-black/50 border-2 border-gray-600 rounded-lg py-3 px-4 text-white focus:border-green-500 focus:outline-none transition-colors"
+                            placeholder="Enter password">
+                        <p class="text-xs text-gray-500 mt-1">Default Password: 001122</p>
+                    </div>
+                    
+                    <button type="submit" 
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg text-lg uppercase tracking-wider transition-all shadow-lg">
+                        SUBMIT CLAIM
+                    </button>
+                </form>
+                
+                <!-- Success Message -->
+                <div id="successMessage" class="hidden mt-6 p-4 rounded-lg bg-green-900/30 border border-green-500">
+                    <div class="text-center">
+                        <div class="text-3xl mb-2">✅</div>
+                        <h3 class="text-lg font-bold text-green-400">Claim Submitted Successfully!</h3>
+                        <p class="text-gray-300 text-sm mt-2">Our team will contact you within 24 hours on your provided mobile number.</p>
+                        <p class="text-yellow-400 text-sm mt-2">Reference ID: <span id="referenceId"></span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 20 RANDOM WINNERS LIST -->
+        <section>
+            <div class="flex items-center gap-2 mb-6">
+                <div class="h-8 w-1 bg-blue-500"></div>
+                <h2 class="text-2xl font-bold uppercase tracking-wide brand-font">Recent Winners List (Total: 20)</h2>
+            </div>
+
+            <div class="glass-card rounded-xl overflow-hidden">
+                <div class="overflow-x-auto max-h-[600px] custom-scroll">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-white/10 text-yellow-500 sticky top-0 z-10 backdrop-blur-md">
+                            <tr>
+                                <th class="p-4 font-bold uppercase text-sm">#</th>
+                                <th class="p-4 font-bold uppercase text-sm">Country</th>
+                                <th class="p-4 font-bold uppercase text-sm">Name</th>
+                                <th class="p-4 font-bold uppercase text-sm">Ticket No.</th>
+                                <th class="p-4 font-bold uppercase text-sm text-right">Prize (AED)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300 text-sm divide-y divide-gray-700">
+                            <!-- 20 Random Winners -->
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">1</td>
+                                <td class="p-4 text-2xl">🇳🇵</td>
+                                <td class="p-4 font-bold text-white">Ram Bahadur Thapa</td>
+                                <td class="p-4 font-mono text-gray-500">NEP-112233</td>
+                                <td class="p-4 text-right text-green-400 font-bold">100,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">2</td>
+                                <td class="p-4 text-2xl">🇵🇰</td>
+                                <td class="p-4 font-bold text-white">Zara Ahmed</td>
+                                <td class="p-4 font-mono text-gray-500">PAK-445566</td>
+                                <td class="p-4 text-right text-green-400 font-bold">75,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">3</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Amit Patel</td>
+                                <td class="p-4 font-mono text-gray-500">IND-998877</td>
+                                <td class="p-4 text-right text-green-400 font-bold">50,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">4</td>
+                                <td class="p-4 text-2xl">🇧🇩</td>
+                                <td class="p-4 font-bold text-white">Fatima Begum</td>
+                                <td class="p-4 font-mono text-gray-500">BAN-332211</td>
+                                <td class="p-4 text-right text-green-400 font-bold">45,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">5</td>
+                                <td class="p-4 text-2xl">🇱🇰</td>
+                                <td class="p-4 font-bold text-white">Kumara Silva</td>
+                                <td class="p-4 font-mono text-gray-500">SRI-556677</td>
+                                <td class="p-4 text-right text-green-400 font-bold">40,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">6</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Sneha Reddy</td>
+                                <td class="p-4 font-mono text-gray-500">IND-778899</td>
+                                <td class="p-4 text-right text-green-400 font-bold">35,000</td>
+                            </tr>
+                            <tr class="winner-row bg-yellow-900/20 border-l-4 border-yellow-500">
+                                <td class="p-4 text-yellow-500 font-bold">7</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Malickjan</td>
+                                <td class="p-4 font-mono text-yellow-500 font-bold">685786</td>
+                                <td class="p-4 text-right text-yellow-400 font-bold text-lg">25,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">8</td>
+                                <td class="p-4 text-2xl">🇵🇰</td>
+                                <td class="p-4 font-bold text-white">Omar Farooq</td>
+                                <td class="p-4 font-mono text-gray-500">PAK-123123</td>
+                                <td class="p-4 text-right text-green-400 font-bold">20,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">9</td>
+                                <td class="p-4 text-2xl">🇳🇵</td>
+                                <td class="p-4 font-bold text-white">Sita Gurung</td>
+                                <td class="p-4 font-mono text-gray-500">NEP-889900</td>
+                                <td class="p-4 text-right text-green-400 font-bold">20,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">10</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Vikram Singh</td>
+                                <td class="p-4 font-mono text-gray-500">IND-454545</td>
+                                <td class="p-4 text-right text-green-400 font-bold">18,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">11</td>
+                                <td class="p-4 text-2xl">🇧🇩</td>
+                                <td class="p-4 font-bold text-white">Mohammed Ali</td>
+                                <td class="p-4 font-mono text-gray-500">BAN-676767</td>
+                                <td class="p-4 text-right text-green-400 font-bold">15,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">12</td>
+                                <td class="p-4 text-2xl">🇵🇰</td>
+                                <td class="p-4 font-bold text-white">Ayesha Khan</td>
+                                <td class="p-4 font-mono text-gray-500">PAK-898989</td>
+                                <td class="p-4 text-right text-green-400 font-bold">15,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">13</td>
+                                <td class="p-4 text-2xl">🇱🇰</td>
+                                <td class="p-4 font-bold text-white">Sanjay Perera</td>
+                                <td class="p-4 font-mono text-gray-500">SRI-232323</td>
+                                <td class="p-4 text-right text-green-400 font-bold">12,000</td>
+                            </tr>
+                            <tr class="winner-row bg-yellow-900/20 border-l-4 border-yellow-500">
+                                <td class="p-4 text-yellow-500 font-bold">14</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Ramesh Rathod</td>
+                                <td class="p-4 font-mono text-yellow-500 font-bold">583425</td>
+                                <td class="p-4 text-right text-yellow-400 font-bold text-lg">10,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">15</td>
+                                <td class="p-4 text-2xl">🇳🇵</td>
+                                <td class="p-4 font-bold text-white">Bikram Tamang</td>
+                                <td class="p-4 font-mono text-gray-500">NEP-101010</td>
+                                <td class="p-4 text-right text-green-400 font-bold">10,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">16</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Priya Sharma</td>
+                                <td class="p-4 font-mono text-gray-500">IND-202020</td>
+                                <td class="p-4 text-right text-green-400 font-bold">8,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">17</td>
+                                <td class="p-4 text-2xl">🇵🇰</td>
+                                <td class="p-4 font-bold text-white">Rizwan Ahmed</td>
+                                <td class="p-4 font-mono text-gray-500">PAK-303030</td>
+                                <td class="p-4 text-right text-green-400 font-bold">7,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">18</td>
+                                <td class="p-4 text-2xl">🇧🇩</td>
+                                <td class="p-4 font-bold text-white">Nasreen Akhtar</td>
+                                <td class="p-4 font-mono text-gray-500">BAN-404040</td>
+                                <td class="p-4 text-right text-green-400 font-bold">6,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">19</td>
+                                <td class="p-4 text-2xl">🇮🇳</td>
+                                <td class="p-4 font-bold text-white">Karan Johar</td>
+                                <td class="p-4 font-mono text-gray-500">IND-505050</td>
+                                <td class="p-4 text-right text-green-400 font-bold">5,000</td>
+                            </tr>
+                            <tr class="winner-row">
+                                <td class="p-4 text-gray-500">20</td>
+                                <td class="p-4 text-2xl">🇱🇰</td>
+                                <td class="p-4 font-bold text-white">Anita Jayasinghe</td>
+                                <td class="p-4 font-mono text-gray-500">SRI-606060</td>
+                                <td class="p-4 text-right text-green-400 font-bold">5,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="mt-12 text-center text-gray-600 text-xs pb-4">
+            <p>© 2025 UAE LOTTERY WINNER. All rights reserved.</p>
+            <p class="mt-2 text-gray-500">This is a promotional website. All results are final and subject to UAE Lottery regulations.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // CLIENT SETTINGS
+        const CLIENT_WINNERS = {
+            "786": "AED 2,500,000",
+            "685786": "AED 25,000",
+            "583425": "AED 10,000"
+        };
+
+        const CORRECT_PASSWORD = "001122";
+        let confettiInterval = null;
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#d4af37', '#ffffff', '#f00', '#0f0']; 
+            
+            for(let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                container.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        function checkWinner() {
+            const input = document.getElementById('ticketInput').value.trim().toUpperCase();
+            const resultBox = document.getElementById('resultBox');
+            const errorBox = document.getElementById('errorBox');
+            const prizeText = document.getElementById('prizeAmount');
+
+            // Reset View
+            resultBox.classList.add('hidden');
+            errorBox.classList.add('hidden');
+
+            if(!input) return;
+
+            if(CLIENT_WINNERS.hasOwnProperty(input)) {
+                // WINNER LOGIC
+                prizeText.innerText = CLIENT_WINNERS[input];
+                resultBox.classList.remove('hidden');
+                
+                // Scroll to result
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // Celebration
+                createConfetti();
+                if (!confettiInterval) {
+                    confettiInterval = setInterval(createConfetti, 2000);
+                    setTimeout(() => {
+                        clearInterval(confettiInterval);
+                        confettiInterval = null;
+                    }, 10000);
+                }
+            } else {
+                // LOSER LOGIC
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function showClaimForm() {
+            document.getElementById('claimFormSection').classList.remove('hidden');
+            document.getElementById('claimFormSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Handle Claim Form Submission
+        document.getElementById('claimForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('userId').value.trim();
+            const mobileNumber = document.getElementById('mobileNumber').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            // Validation
+            if (!userId || !mobileNumber || !password) {
+                alert('Please fill all fields!');
+                return;
+            }
+            
+            if (password !== CORRECT_PASSWORD) {
+                alert('Incorrect password! Default password is: 001122');
+                return;
+            }
+            
+            // Generate Reference ID
+            const referenceId = 'UAE' + Date.now().toString().slice(-6);
+            document.getElementById('referenceId').textContent = referenceId;
+            
+            // Show Success Message
+            document.getElementById('claimForm').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+            
+            // Final Celebration
+            createConfetti();
+            setInterval(createConfetti, 1500);
+        });
+
+        // Start small confetti on load
+        window.onload = createConfetti;
+    </script>
+</body>
+</html>
